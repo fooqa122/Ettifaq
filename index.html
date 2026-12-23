@@ -354,16 +354,20 @@ const HOST=keep('host'),ME=HOST&&keep('me')||newId();keep('me',ME);
 async function rt(m,path,body,q=''){const c=new AbortController(),w=setTimeout(()=>c.abort(),7000);try{const r=await fetch(DB+path+'.json'+q,{method:m,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:c.signal});if(!r.ok){const e=Error('db');e.s=r.status;throw e}return await r.json()}finally{clearTimeout(w)}}
 let lock=null;const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch(e){}},rest=()=>{try{lock&&lock.release()}catch(e){}lock=null};
 // a page left open since before an update reloads itself, or it could never meet players on the new one
-const tags=()=>Promise.all(['./','questions.js'].map(u=>fetch(u,{method:'HEAD',cache:'no-store'}).then(r=>r.ok?r.headers.get('etag')||'':''))).then(a=>a.every(Boolean)?a.join():'').catch(()=>'');
-const born=tags();async function renew(){const a=await born,b=a&&await tags();if(a&&b&&a!=b&&!$('vmenu').hidden){keep('go','menu');location.reload()}}
+const CODE=document.currentScript.textContent;let looked=0;
+async function renew(){if(Date.now()-looked<20000)return;looked=Date.now();try{const[a,b]=await Promise.all(['./','questions.js'].map(u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.text():'')));
+ if(a&&b&&(!a.includes(CODE)||!window.QUIZ.list.every(q=>b.includes(q[1])))&&!$('vmenu').hidden&&keep('tried')!=a.length){keep('tried',a.length);keep('go','menu');location.reload()}}catch(e){}}
 const dbPut=async(p,b)=>{for(let i=0;;i++)try{await rt('PUT',p,b);return true}catch(e){
   // refused: either someone else was first, or an earlier try of ours did arrive and only its answer was lost
   if(e.s==401||e.s==403){const v=await rt('GET',p).catch(()=>null);return!!v&&(typeof b=='string'?v==b:b.p?v.p==b.p:b.a?!!v.a&&v.a.p==b.a.p:i>0)}
   if(i>3)throw e;await zz(500)}};
+// once we are in a match we must not lose it to one failed read
+const sure=async p=>{for(let i=0;;i++)try{return await rt('GET',p)}catch(e){if(i>6)throw e;await zz(400)}};
 const card=()=>({n:S.name,p:ME,t:SV,...(S.x?{x:S.x}:{})}),srv=()=>Date.now()+(V?V.off:0);let OFF=0;
-const VN=5,VER='s5x'+window.QUIZ.list.length,
+const VN=5,VER='s5x'+[...JSON.stringify(window.QUIZ.list)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7).toString(36), // same questions in the same order
+
  vsDeck=()=>{const a=draw(VN),L=window.QUIZ.list;return[...a,...draw(NQ).filter(i=>!a.includes(i)&&L[i][0]==2).slice(0,5)]},pack=ids=>VER+':'+ids.join('-');
-async function make(){const id=newId(),q=pack(vsDeck()),t1=Date.now();if(!await dbPut('/live/'+id,{a:card(),q,t:SV}))throw Error('db');const t2=Date.now(),m=await rt('GET','/live/'+id);OFF=m.t-(t1+t2)/2;return id}
+async function make(){const id=newId(),q=pack(vsDeck()),t1=Date.now();if(!await dbPut('/live/'+id,{a:card(),q,t:SV}))throw Error('db');const t2=Date.now(),m=await sure('/live/'+id);OFF=m.t-(t1+t2)/2;return id}
 function vsOff(){Z++;rest();keep('host',null);if(V){clearInterval(V.iv);V=null}if(Q){cancelAnimationFrame(Q.raf);clearTimeout(Q.next);Q.done=1}if(vsOff.q){const id=vsOff.q;vsOff.q=null;fetch(DB+'/queue/'+id+'.json',{method:'DELETE',keepalive:true}).catch(()=>{});fetch(DB+'/live/'+id+'/b.json',{method:'PUT',keepalive:true,body:JSON.stringify({n:'--',p:ME,t:SV})}).catch(()=>{})}}
 addEventListener('pagehide',()=>{if(vsOff.q)vsOff()});
 addEventListener('pageshow',e=>{if(e.persisted&&mode=='quiz'&&!$('vwait').hidden)vmenu()});
@@ -376,7 +380,7 @@ async function vsRandom(){audio();vsOff();const k=Z;wait('ندوّر لك على
   for(const c of Object.keys(L).filter(i=>i!=own&&L[i].p!=ME&&now-L[i].t<12000&&(!qd||i<own)).sort((a,b)=>L[a].t-L[b].t)){
    const w=await rt('GET','/live/'+c);if(k!=Z)return;if(!w||w.b||!w.q||w.q.split(':')[0]!=VER)continue;
    if(qd){if(!await dbPut('/live/'+own+'/b',{n:'--',p:ME,t:SV})){const m=await rt('GET','/live/'+own);if(k==Z){vsOff.q=null;rt('DELETE','/queue/'+own).catch(()=>{});vsPlay(own,'a',m,'r')}return}vsOff.q=null;rt('DELETE','/queue/'+own).catch(()=>{});own=null;qd=false}
-   if(await dbPut('/live/'+c+'/b',card())){rt('DELETE','/queue/'+c).catch(()=>{});if(k==Z)vsPlay(c,'b',await rt('GET','/live/'+c),'r');return}
+   if(await dbPut('/live/'+c+'/b',card())){rt('DELETE','/queue/'+c).catch(()=>{});if(k==Z){const m=await sure('/live/'+c);if(k==Z)vsPlay(c,'b',m,'r')};return}
    if(!own)break}
   if(k!=Z)return;if(!own)continue;
   if(!qd||Date.now()-beat>4000){vsOff.q=own;await dbPut('/queue/'+own,{p:ME,t:SV});qd=true;beat=Date.now();if(k!=Z){fetch(DB+'/queue/'+own+'.json',{method:'DELETE'}).catch(()=>{});return}}
@@ -386,7 +390,7 @@ async function vsRandom(){audio();vsOff();const k=Z;wait('ندوّر لك على
 function invite(id){const u=location.origin+location.pathname.replace(/index\.html$/,'')+'#vs-'+id,t=`أتحداك في المحنّك الاتفاقي 🟢🔴 ادخل ضدي:\n${u}`;$('vlink').hidden=false;$('vwa').href='https://wa.me/?text='+encodeURIComponent(t);$('vcopy').textContent='انسخ الرابط';$('vcopy').onclick=async()=>{try{await navigator.clipboard.writeText(t);$('vcopy').textContent='انتسخ، ألصقه لصاحبك'}catch(e){$('vcopy').textContent=u}}}
 async function vsHost(id,msg='ننتظر صاحبك يدخل',link=true){const k=Z;wait(msg,link?'أرسل له الرابط، وخل هذي الصفحة مفتوحة':'');if(link){invite(id);keep('host',id)}awake();try{for(let n=0,bad=0;k==Z&&n<900;n++){let m;try{m=await rt('GET','/live/'+id);bad=0}catch(e){if(++bad>12)throw e;await zz(1300);continue}if(k!=Z)return;if(m&&m.b){if(m.b.p==ME)break;return vsPlay(id,'a',m,'f')}await zz(1300)}if(k==Z)vmenu()}catch(e){oops(k)}}
 async function vsFriend(){audio();vsOff();const k=Z;wait('لحظة..');try{const id=await make();if(k==Z)vsHost(id)}catch(e){oops(k)}}
-async function vsJoin(id){vsOff();const k=Z;wait('ندخلك على التحدي..');try{const t1=Date.now(),m=await rt('GET','/live/'+id);if(k!=Z)return;const gone=t=>{wait(t,'اطلب منه رابط جديد، أو العب الحين');$('vfall').hidden=false};if(!m||!m.a)return gone('الرابط مو صحيح');if(m.a.p==ME)return m.b?gone('هذا التحدي خلص'):vsHost(id);if(m.b&&m.b.p!=ME)return gone('دخل أحد قبلك');if(m.q.split(':')[0]!=VER)return gone('هذا الرابط قديم');if(!m.b&&!await dbPut('/live/'+id+'/b',card()))return gone('دخل أحد قبلك');const w=Date.now(),n=await rt('GET','/live/'+id);if(k!=Z)return;OFF=n.b.t-w;if(k==Z)vsPlay(id,'b',n,'f')}catch(e){oops(k)}}
+async function vsJoin(id){vsOff();const k=Z;wait('ندخلك على التحدي..');try{const m=await sure('/live/'+id);if(k!=Z)return;const gone=t=>{wait(t,'اطلب منه رابط جديد، أو العب الحين');$('vfall').hidden=false};if(!m||!m.a)return gone('الرابط مو صحيح');if(m.a.p==ME)return m.b?gone('هذا التحدي خلص'):vsHost(id);if(m.b&&m.b.p!=ME)return gone('دخل أحد قبلك');if(m.q.split(':')[0]!=VER)return gone('هذا الرابط قديم');if(!m.b&&!await dbPut('/live/'+id+'/b',card()))return gone('دخل أحد قبلك');const w=Date.now(),n=await sure('/live/'+id);if(k!=Z)return;OFF=n.b.t-w;if(k==Z)vsPlay(id,'b',n,'f')}catch(e){oops(k)}}
 function vsBot(){audio();vsOff();const t=Date.now(),ids=vsDeck();V={id:null,bot:1,side:'a',off:0,ids,i:-1,m:{a:{n:S.name},b:{n:'الشايب 🤖',t},ok:t,r:{a:{},b:{}}}};vsStart()}
 function vsPlay(id,side,m,kind){const[n,l]=m.q.split(':');if(n!=VER)return kind=='r'?vsRandom():wait('فيه تحديث جديد','حدّث الصفحة، وخل خصمك يحدّثها بعد');
  V={id,side,kind,off:OFF,ids:l.split('-').map(Number),i:-1,m,t0:Date.now(),seen:0};keep('host',null);awake();wait('لقينا خصمك!','نبدأ أول ما يجهز',(side=='a'?m.b:m.a).n);sfx.letter();if(side=='a')dbPut('/live/'+id+'/ok',SV).catch(()=>{});poll(Z);vsStart()}
@@ -416,7 +420,7 @@ function vsEnd(left){if(!V||V.end)return;V.end=1;clearInterval(V.iv);const v=V,k
  show('vend');$('pop').hidden=true;$('vr').textContent=left=='me'?'انقطع اتصالك':w>0?'فزت!':w<0?'خسرت هالمرة':'محد جاوب صح!';$('vface2').textContent=S.name+' ضد '+on;$('vs1').textContent=me.p+' - '+o.p;$('vm').textContent=left=='opp'?on+' طلع من المباراة، والفوز لك':left=='me'?'':!w?'اضغط ثأر وجربوا مرة ثانية':me.c==o.c?(w>0?'أجوبتكم الصح متساوية، وأنت الأسرع':'أجوبتكم الصح متساوية، وهو الأسرع'):V.bot?'':w>0?'عدد انتصاراتك: '+S.wins:'خذ ثأرك';(w>0?sfx.fever:sfx.save)();
  $('vshare').hidden=!!left;const nm=V.bot?'الشايب':on;$('vshare').href='https://x.com/intent/post?text='+encodeURIComponent((w>0?`فزت على ${nm} ${me.p}-${o.p} نقطة`:w<0?`خسرت من ${nm} ${o.p}-${me.p} نقطة`:`لعبت ضد ${nm}`)+` في المحنّك الاتفاقي 🟢🔴\nمين يتحداني؟\n\n${location.origin+location.pathname.replace(/index\.html$/,'')}\n\n@8i96i`);
  $('vagain').textContent='ثأر';$('vagain').hidden=!!left&&!V.bot;$('vagain').onclick=()=>v.bot?vsBot():again(v);if(!v.bot&&!left)(async()=>{for(let n=0;n<45&&k==Z;n++){try{const a=await rt('GET','/live/'+v.id+'/again');if(k!=Z)return;if(a){v.next=a;$('vagain').textContent='خصمك يبغى ثأر، ادخل!';sfx.letter();return}}catch(e){}await zz(1600)}})()}
-async function again(v){if(v.next)return vsJoin(v.next);vsOff();const k=Z;wait('لحظة..');try{const id=await make();if(k!=Z)return;if(await dbPut('/live/'+v.id+'/again',id))vsHost(id,'ننتظر خصمك يوافق',false);else{const a=await rt('GET','/live/'+v.id+'/again');if(k==Z)vsJoin(a)}}catch(e){oops(k)}}
+async function again(v){if(v.next)return vsJoin(v.next);vsOff();const k=Z;wait('لحظة..');try{const id=await make();if(k!=Z)return;if(await dbPut('/live/'+v.id+'/again',id))vsHost(id,'ننتظر خصمك يوافق',false);else{const a=await sure('/live/'+v.id+'/again');if(k==Z)vsJoin(a)}}catch(e){oops(k)}}
 $('mRand').onclick=vsRandom;$('mFriend').onclick=$('fFriend').onclick=vsFriend;$('mBot').onclick=$('fBot').onclick=vsBot;$('mSolo').onclick=quiz;$('mBack').onclick=()=>{vsOff();hub()};$('vcancel').onclick=$('vback').onclick=vmenu;
 function pause(){if(mode=='play'&&!g.dead){mode='pause';show('pause');if(ac)ac.suspend()}}
 function resume(){if(mode!='pause')return;$('pause').hidden=true;mode='play';g.inv=Math.max(g.inv,.8);if(ac)ac.resume()}
