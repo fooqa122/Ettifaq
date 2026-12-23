@@ -92,10 +92,10 @@ input{font:700 18px Tajawal,sans-serif;width:100%;height:52px;border-radius:14px
   <dl><div><dt>أفضل نتيجة</dt><dd id="ob"></dd></div><div><dt>كور الجولة</dt><dd id="oc"></dd></div><div><dt>رصيدك</dt><dd id="ot"></dd></div></dl>
   <p id="new"></p><button class="go" id="again">مرة ثانية</button>
   <div class="two"><button id="lb2" class="needdb" hidden>المتصدرين</button><button id="share">انسخ التحدي</button><button id="home">غيّر الخيل</button></div></section>
-<section id="who" class="scr" hidden><form id="wf" autocomplete="off"><h2>وش اسمك يا فارس؟</h2>
+<section id="who" class="scr" hidden><form id="wf" autocomplete="off"><img src="logo.svg" alt="نادي الاتفاق" width="92" height="92" style="margin:0 auto"><h2>وش اسمك يا فارس؟</h2>
   <label>اسمك<input id="wn" maxlength="18" autocomplete="off" enterkeyhint="next"></label>
   <label><span>حسابك في إكس <small>(اختياري)</small></span><input id="wx" maxlength="40" dir="ltr" placeholder="@username" autocapitalize="off" spellcheck="false" enterkeyhint="go"></label>
-  <small>اسمك وحسابك ونتيجتك يشوفها كل اللاعبين.</small><p id="werr" role="alert"></p><button class="go">يلا</button><button type="button" class="skip" id="wskip">العب بدون اسم</button></form></section>
+  <small>اسمك وحسابك ونتيجتك يشوفها كل اللاعبين.</small><p id="werr" role="alert"></p><button class="go">يلا</button><button type="button" class="skip" id="wskip">رجوع</button></form></section>
 <section id="board" class="scr" hidden><h2>المتصدرين</h2><p id="bmsg" role="status"></p><ol id="lst"></ol><div class="bar2"><button class="go" id="bplay">العب</button><button id="bname">عدّل اسمك</button><button id="bback">رجوع</button></div></section>
 <script>
 {
@@ -252,12 +252,12 @@ async function sendScore(){if(!DB||!S.name||S.best<30||S.best<=(S.sent||0))retur
 async function topScores(){const r=await fetch(DB+'/scores.json?orderBy=%22s%22&limitToLast=100');if(!r.ok)throw 0;const seen={};return Object.values(await r.json()||{}).sort((a,b)=>b.s-a.s||a.t-b.t).filter(e=>!seen[e.p]&&(seen[e.p]=1)).slice(0,50)}
 let from='start';
 async function board(){from=mode=='over'?'over':'start';['start','over','who'].forEach(i=>$(i).hidden=true);$('board').hidden=false;$('board').scrollTop=0;$('lst').replaceChildren();$('bmsg').textContent='لحظة..';await sendScore();try{const L=await topScores();$('lst').replaceChildren(...L.map((e,i)=>{const li=document.createElement('li'),k=(t,x)=>{const q=document.createElement(t);q.textContent=x;li.append(q);return q};k('i',i+1);const n=k('span',e.n);if(e.x&&/^[A-Za-z0-9_]{1,15}$/.test(e.x)){const a=document.createElement('a');a.href='https://x.com/'+e.x;a.target='_blank';a.rel='noopener nofollow';a.textContent='@'+e.x;n.append(a)}k('em',e.s+' م');if(e.p==S.pid)li.className='me';return li}));const me=L.findIndex(e=>e.p==S.pid);$('bmsg').textContent=!L.length?'ما فيه أحد للحين، كن الأول!':me>=0?'ترتيبك '+(me+1):S.name?'العب وادخل القائمة':'سجّل اسمك عشان تدخل القائمة'}catch(e){$('bmsg').textContent='ما قدرنا نجيب القائمة، تأكد من النت وجرّب مرة ثانية'}$('bname').textContent=S.name?'عدّل اسمك':'سجّل اسمك'}
-let after=null;function who(next){after=next;['start','over','board'].forEach(i=>$(i).hidden=true);$('who').hidden=false;$('wn').value=S.name||'';$('wx').value=S.x?'@'+S.x:'';$('werr').textContent='';$('wskip').textContent=next==begin?'العب بدون اسم':'رجوع'}
-$('wf').onsubmit=e=>{e.preventDefault();const n=$('wn').value.replace(/\s+/g,' ').trim(),x=cleanX($('wx').value);if(n.length<2){$('werr').textContent='اكتب اسمك، حرفين على الأقل';$('wn').focus();return}if(x===null){$('werr').textContent='حساب إكس حروف إنجليزية وأرقام و _ بس';$('wx').focus();return}if(S.name&&(S.name!=n||(S.x||'')!=x))S.sent=0;S.name=n;S.x=x;save();document.activeElement.blur();$('who').hidden=true;after()};
-$('wskip').onclick=()=>{S.skip=1;save();$('who').hidden=true;after()};
+let after=null;function who(next){after=next;['start','over','board'].forEach(i=>$(i).hidden=true);$('who').hidden=false;$('wn').value=S.name||'';$('wx').value=S.x?'@'+S.x:'';$('werr').textContent='';$('wskip').hidden=!S.name}
+$('wf').onsubmit=e=>{e.preventDefault();const n=$('wn').value.replace(/\s+/g,' ').trim(),x=cleanX($('wx').value);if(n.length<2){$('werr').textContent='اكتب اسمك، حرفين على الأقل';$('wn').focus();return}if(x===null){$('werr').textContent='حساب إكس حروف إنجليزية وأرقام و _ بس';$('wx').focus();return}if(S.name&&(S.name!=n||(S.x||'')!=x))S.sent=0;S.name=n;S.x=x;save();if(after!=board)sendScore();document.activeElement.blur();$('who').hidden=true;after()};
+$('wskip').onclick=()=>{$('who').hidden=true;after()};
 $('lb1').onclick=$('lb2').onclick=board;$('bname').onclick=()=>who(board);$('bplay').onclick=()=>start();$('bback').onclick=()=>{$('board').hidden=true;if(from=='over')$('over').hidden=false;else home()};
 document.querySelectorAll('.needdb').forEach(b=>b.hidden=!DB);
-function start(){if(DB&&!S.name&&!S.skip)who(begin);else begin()}
+function start(){if(DB&&!S.name)who(begin);else begin()}
 function begin(){audio();fresh();g.nextO=260;mode='play';size();for(const k in hc)delete hc[k];['start','over','pause','who','board'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;$('bar').hidden=true;document.activeElement&&document.activeElement.blur();say('انطلق!','#fff',80,1)}
 function home(){fresh();mode='start';size();$('over').hidden=true;$('start').hidden=false;$('best0').textContent=S.best?`أفضل نتيجة لك ${S.best} متر، ومعك ${S.bank} كورة`:'كم أكثر مسافة تقدر تقطعها؟';drawPick()}
 function pause(){if(mode=='play'&&!g.dead){mode='pause';$('pause').hidden=false;if(ac)ac.suspend()}}
@@ -272,6 +272,7 @@ addEventListener('keyup',e=>{if(e.code=='Space'||e.code=='ArrowUp'||e.code=='Key
 document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 if(document.fonts){document.fonts.load('40px Lalezar','ات');document.fonts.load('40px Lalezar','19!')}
 if(S.best)home();
+if(DB&&!S.name)who(home); // the name comes first, before anything else
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
