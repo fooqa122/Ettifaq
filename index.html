@@ -315,7 +315,7 @@ function answer(b){if(Q.done)return;Q.done=1;cancelAnimationFrame(Q.raf);const l
  const p=document.createElement('p');p.style.textAlign='center';p.textContent=(ok?'صح! ':b?'غلط، ':'خلص الوقت! ')+Q.q[4];$('qfoot').replaceChildren(p);
  clearTimeout(Q.next);Q.next=setTimeout(()=>{if(mode=='quiz'&&!$('quiz').hidden)nextQ()},ok?1900:2600)}
 function endQ(){if(Q.ok==10)Q.pts+=445;const nb=Q.pts>(S.qbest||0);S.qbest=Math.max(S.qbest||0,Q.pts);save();sendQuiz();show('qend');$('qr').textContent=Q.ok==10?'محنّك من ذهب!':Q.ok>=8?'محنّك اتفاقي':Q.ok>=5?'مشجع فاهم':'باقي لك كم مباراة';$('qs').textContent=Q.ok;$('qm').textContent=`نقاطك مع السرعة: ${Q.pts}. `+(nb?'أعلى رقم لك!':'أعلى رقم لك '+S.qbest);
- $('qshare').href='https://x.com/intent/post?text='+encodeURIComponent(`حققت ${Q.ok} من أصل 10 في لعبة المحنّك الاتفاقي 🟢🔴\n\nالعبها من هنا:\nhttps://fooqa122.github.io/Ettifaq/\n\n@8i96i`);(Q.ok>=8?sfx.fever:sfx.letter)()}
+ $('qshare').href='https://x.com/intent/post?text='+encodeURIComponent(`حققت ${Q.ok} من أصل 10 في لعبة المحنّك الاتفاقي 🟢🔴\n\nالعبها من هنا:\n${location.origin+location.pathname.replace(/index\.html$/,'')}\n\n@8i96i`);(Q.ok>=8?sfx.fever:sfx.letter)()}
 $('qagain').onclick=quiz;$('qhome').onclick=hub;$('qx').onclick=()=>{cancelAnimationFrame(Q.raf);clearTimeout(Q.next);Q.done=1;hub()};
 addEventListener('keydown',e=>{if(mode=='quiz'&&!$('quiz').hidden&&/^[1-4]$/.test(e.key)){const b=$('qops').children[e.key-1];if(b&&!b.disabled)answer(b)}});
 function pause(){if(mode=='play'&&!g.dead){mode='pause';show('pause');if(ac)ac.suspend()}}
