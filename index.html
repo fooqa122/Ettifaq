@@ -60,6 +60,18 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 #new{max-width:330px;margin:0 0 16px;color:var(--y);min-height:26px}
 .two{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}.two button{background:rgba(255,255,255,.14);min-height:48px;padding:10px 20px;border-radius:26px}
 #pause{justify-content:center;gap:22px;background:rgba(4,34,27,.8)}#pause h2{font-size:52px}
+#dev{display:inline-flex;align-items:center;gap:10px;margin-top:14px;padding:5px 18px 5px 5px;border-radius:32px;background:rgba(6,45,36,.78);color:#fff;text-decoration:none;text-align:start;line-height:1.25;min-height:54px}
+#dev img{width:44px;height:44px;border-radius:50%;border:2px solid var(--y)}
+#dev small{display:block;font-size:13px;opacity:.85}#dev b{display:flex;align-items:center;gap:6px;font-size:16px;direction:ltr}#dev svg{width:14px;height:14px;fill:#fff}
+.row2{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}.lb{background:var(--g);border:2px solid var(--y);border-radius:32px;font:400 22px/1 Lalezar,sans-serif;padding:14px 20px 11px;min-height:48px}
+input{font:700 18px Tajawal,sans-serif;width:100%;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:#fff;color:#10201a;padding:0 14px;-webkit-user-select:text;user-select:text}input:focus{outline:3px solid var(--y);border-color:var(--y)}
+#who{justify-content:center;background:rgba(4,34,27,.93)}#who form{width:min(340px,100%);display:grid;gap:14px;text-align:start}#who h2{font-size:42px;text-align:center}#who label{display:grid;gap:6px}#who small{font-size:14px;opacity:.85}#who .go{margin-top:6px}#who .skip{background:none;min-height:44px;text-decoration:underline}#werr{color:var(--y);min-height:24px;margin:0;text-align:center}
+#board{justify-content:flex-start;background:#063D30}#board h2{font-size:46px;color:var(--y)}#board>p{margin:4px 0 12px}
+#lst{list-style:none;margin:0 0 16px;padding:0;width:min(460px,100%)}#lst li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:9px 14px 9px 16px;margin-bottom:6px;border-radius:14px;background:rgba(255,255,255,.08);text-align:start}#lst li.me{outline:3px solid var(--y)}
+#lst i{font:400 26px/1 Lalezar,sans-serif;text-align:center;padding-top:4px}#lst span{overflow-wrap:anywhere;line-height:1.3}#lst a{display:block;color:#a9e8d3;font-size:14px;direction:ltr;text-align:right;padding:2px 0}#lst em{font:400 26px/1 Lalezar,sans-serif;white-space:nowrap}
+#lst li:nth-child(1){background:var(--y);color:#3b2300}#lst li:nth-child(2){background:#dfe6e3;color:#10201a}#lst li:nth-child(3){background:#e0a26c;color:#2b1503}#lst li:nth-child(-n+3) a{color:inherit}
+.bar2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:sticky;bottom:0;padding:12px 0 4px}.bar2 button:not(.go){background:#0e5a46;border-radius:30px;padding:10px 20px;min-height:48px}
+@media(max-height:640px){#start img{width:58px;height:58px}#dev{margin-top:8px}.pick{margin-bottom:10px}}
 @media(max-height:560px){#start h1{font-size:52px}#start img{display:none}.pick{margin-bottom:8px}#over .big{font-size:60px}#over h2{font-size:28px}.go{padding:12px 44px 10px;font-size:28px}#over dl{margin:2px 0 6px}.two{margin-top:12px}}
 </style></head><body>
 <canvas id="c" aria-label="ساحة اللعب"></canvas>
@@ -69,15 +81,22 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
   <div id="let"><b>ا</b><b>ت</b><b>ف</b><b>ا</b><b>ق</b></div><div id="bar" hidden><i></i></div>
 </div>
 <section id="start" class="scr">
-  <div><img src="logo.svg" alt="شعار نادي الاتفاق"><h1>فارس الدهناء</h1><p id="best0">كم متر توصل بالعلم؟</p></div>
+  <div><img src="logo.svg" alt="شعار نادي الاتفاق"><h1>فارس الدهناء</h1><p id="best0">كم أكثر مسافة تقدر تقطعها؟</p></div>
   <div><div class="pick" id="pick" role="group" aria-label="اختر خيلك"></div>
-  <button class="go" id="play">انطلق</button><p style="margin-top:14px;font-size:16px">المس الشاشة وينط الخيل، ومعك 3 قلوب</p></div>
+  <button class="go" id="play">انطلق</button><p style="margin-top:12px;font-size:16px">المس الشاشة وينط الخيل، ومعك 3 قلوب</p>
+  <div class="row2"><button class="lb needdb" id="lb1" style="margin-top:14px" hidden>المتصدرين</button>
+  <a id="dev" href="https://x.com/8I96I" target="_blank" rel="noopener"><span><small>تطوير فيصل</small><b><svg viewBox="0 0 24 24" aria-label="إكس"><path d="M18.200 2.300h3.400l-7.400 8.500L23 21.700h-6.800l-5.300-7-6.100 7H1.400l7.900-9.100L1 2.300h7l4.800 6.400zm-1.200 17.400h1.900L7 4.200H5z"/></svg>@8I96I</b></span><img src="dev.jpg" alt="صورة فيصل"></a></div></div>
 </section>
 <section id="pause" class="scr" hidden><h2>استراحة</h2><button class="go" id="res">كمّل</button></section>
 <section id="over" class="scr" hidden><h2 id="rank"></h2><div class="big"><span id="od">0</span> <small>متر</small></div>
   <dl><div><dt>أفضل نتيجة</dt><dd id="ob"></dd></div><div><dt>كور الجولة</dt><dd id="oc"></dd></div><div><dt>رصيدك</dt><dd id="ot"></dd></div></dl>
   <p id="new"></p><button class="go" id="again">مرة ثانية</button>
-  <div class="two"><button id="share">انسخ التحدي</button><button id="home">غيّر الخيل</button></div></section>
+  <div class="two"><button id="lb2" class="needdb" hidden>المتصدرين</button><button id="share">انسخ التحدي</button><button id="home">غيّر الخيل</button></div></section>
+<section id="who" class="scr" hidden><form id="wf" autocomplete="off"><h2>وش اسمك يا فارس؟</h2>
+  <label>اسمك<input id="wn" maxlength="18" autocomplete="off" enterkeyhint="next"></label>
+  <label><span>حسابك في إكس <small>(اختياري)</small></span><input id="wx" maxlength="40" dir="ltr" placeholder="@username" autocapitalize="off" spellcheck="false" enterkeyhint="go"></label>
+  <small>اسمك وحسابك ونتيجتك يشوفها كل اللاعبين.</small><p id="werr" role="alert"></p><button class="go">يلا</button><button type="button" class="skip" id="wskip">العب بدون اسم</button></form></section>
+<section id="board" class="scr" hidden><h2>المتصدرين</h2><p id="bmsg" role="status"></p><ol id="lst"></ol><div class="bar2"><button class="go" id="bplay">العب</button><button id="bname">عدّل اسمك</button><button id="bback">رجوع</button></div></section>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('c'),c=cv.getContext('2d');
@@ -93,7 +112,7 @@ const FW=372,FH=500,sheet=[];const load=i=>{if(!sheet[i]){sheet[i]=new Image();s
 const LOGO=new Image();LOGO.src='logo.svg';
 // ---------- view: fixed world units, any screen ----------
 let mode='start',W=560,H=1200,K=1,GY=860,PX=150;
-function size(){const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;if(w/h<.78){W=580;H=W*h/w}else{H=820;W=H*w/h;if(W>1700){W=1700;H=W*h/w}}K=cv.width/W;GY=Math.round(H*(mode=='start'?(w/h<.78?.60:.62):w/h<.78?.77:.80));PX=W<700?165:Math.min(W*.24,330)}
+function size(){const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;if(w/h<.78){W=580;H=W*h/w}else{H=820;W=H*w/h;if(W>1700){W=1700;H=W*h/w}}K=cv.width/W;GY=Math.round(H*(mode=='start'?(w/h<.78?(h/w<1.85?.53:.60):.62):w/h<.78?.77:.80));PX=W<700?165:Math.min(W*.24,330)}
 addEventListener('resize',size);size();
 const rnd=(a,b)=>a+Math.random()*(b-a),R=(i,k=0)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5;return x-Math.floor(x)},cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mod=(a,b)=>((a%b)+b)%b;
 // ---------- sound ----------
@@ -130,7 +149,7 @@ function spawn(){const D=hard();const w=WORLDS[g.w%4];let k=w.ob[Math.floor(Math
  const ew=o.span||o.w,gap=g.v*rnd(1.4-.32*D,2.3-1*D);if(Math.random()<.4){const n=4+Math.floor(Math.random()*4),y0=Math.random()<.3?190:44;const s=x+ew+g.v*.42;for(let i=0;i<n;i++){const X=s+i*44;if(X<x+gap-70)g.items.push({k:'b',x:X,y:y0})}}
  g.nextO=x+ew+gap-(W+120)}
 function die(){g.dead=.001;g.vy=0;sfx.hit();chant(0);g.shake=calm?0:1;for(let i=0;i<16;i++)dust(PX+rnd(-40,60),rnd(0,40),1.4)}
-function finish(){mode='over';const m=Math.floor(g.m),nb=m>S.best;const before=S.bank;S.bank+=g.balls;S.best=Math.max(S.best,m);const un=HORSES.filter((h,i)=>i&&before<h.p&&S.bank>=h.p);save();
+function finish(){mode='over';const m=Math.floor(g.m),nb=m>S.best;const before=S.bank;S.bank+=g.balls;S.best=Math.max(S.best,m);const un=HORSES.filter((h,i)=>i&&before<h.p&&S.bank>=h.p);save();sendScore();
  $('rank').textContent=m>=5000?'ملك الدهناء':m>=3000?'أسطورة الشرقية':m>=1945?'أسطورة 1945':m>=1200?'فارس الدهناء':m>=700?'فارس من ذهب':m>=300?'فارس شرقاوي':'خيّال جديد';$('od').textContent=m;$('ob').textContent=S.best;$('oc').textContent=g.balls;$('ot').textContent=S.bank;
  const nx=HORSES.find(h=>h.p>S.bank);$('new').textContent=un.length?`انفتح لك الخيل ${un[un.length-1].n}!`:nb&&m>30?'رقم جديد لك!':nx?`باقي ${nx.p-S.bank} كورة وينفتح لك الخيل ${nx.n}`:'كل الخيول معك';$('share').textContent='انسخ التحدي';$('hud').hidden=true;$('over').hidden=false;drawPick()}
 function step(dt){g.t+=dt;if(g.dead){g.dead+=dt;if(g.y>0){g.vy-=GR*dt;g.y=Math.max(0,g.y+g.vy*dt)}g.v=Math.max(0,g.v-900*dt);if(g.dead>1.25&&mode=='play')finish()}
@@ -224,16 +243,31 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/10
 function drawPick(){const p=$('pick');if(!p.children.length)HORSES.forEach((h,i)=>{const b=document.createElement('button');b.innerHTML='<canvas width="124" height="104"></canvas><span></span>';b.id='h'+i;b.onclick=()=>{audio();if(S.bank>=h.p){S.horse=i;save();sfx.letter();drawPick()}else{$('best0').textContent=`الخيل ${h.n} يحتاج ${h.p} كورة، ومعك ${S.bank}`}};p.append(b);load(i)});
  HORSES.forEach((h,i)=>{const b=$('h'+i),ok=S.bank>=h.p,x=b.firstChild.getContext('2d');b.className=ok?'':'lock';b.setAttribute('aria-pressed',S.horse==i);b.lastChild.textContent=ok?h.n:h.p+' كورة';b.setAttribute('aria-label',ok?h.n:`${h.n}، مقفل، يحتاج ${h.p} كورة`);x.clearRect(0,0,124,104);if(sheet[i]&&sheet[i].naturalWidth)x.drawImage(sheet[i],40,205,332,280,0,0,124,104)})}
 if(S.bank<HORSES[S.horse].p)S.horse=0;load(S.horse);drawPick();
-function begin(){audio();fresh();g.nextO=260;mode='play';size();for(const k in hc)delete hc[k];['start','over','pause'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;$('bar').hidden=true;document.activeElement&&document.activeElement.blur();say('انطلق!','#fff',80,1)}
-function home(){fresh();mode='start';size();$('over').hidden=true;$('start').hidden=false;$('best0').textContent=S.best?`أفضل نتيجة لك ${S.best} متر، ومعك ${S.bank} كورة`:'كم متر توصل بالعلم؟';drawPick()}
+// ---------- leaderboard (Firebase Realtime Database, REST) ----------
+// Put the database address here to switch the leaderboard on, with no slash at the end.
+const DB='';
+S.pid=S.pid||Array.from({length:16},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)]).join('');
+const cleanX=v=>{v=v.trim().replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i,'').replace(/^@/,'').split(/[/?]/)[0];return v===''||/^[A-Za-z0-9_]{1,15}$/.test(v)?v:null};
+async function sendScore(){if(!DB||!S.name||S.best<30||S.best<=(S.sent||0))return;const s=S.best,b={n:S.name,s,p:S.pid,t:{'.sv':'timestamp'}};if(S.x)b.x=S.x;try{const r=await fetch(DB+'/scores.json',{method:'POST',body:JSON.stringify(b)});if(r.ok){S.sent=s;save()}}catch(e){}}
+async function topScores(){const r=await fetch(DB+'/scores.json?orderBy=%22s%22&limitToLast=100');if(!r.ok)throw 0;const seen={};return Object.values(await r.json()||{}).sort((a,b)=>b.s-a.s||a.t-b.t).filter(e=>!seen[e.p]&&(seen[e.p]=1)).slice(0,50)}
+let from='start';
+async function board(){from=mode=='over'?'over':'start';['start','over','who'].forEach(i=>$(i).hidden=true);$('board').hidden=false;$('board').scrollTop=0;$('lst').replaceChildren();$('bmsg').textContent='لحظة..';await sendScore();try{const L=await topScores();$('lst').replaceChildren(...L.map((e,i)=>{const li=document.createElement('li'),k=(t,x)=>{const q=document.createElement(t);q.textContent=x;li.append(q);return q};k('i',i+1);const n=k('span',e.n);if(e.x&&/^[A-Za-z0-9_]{1,15}$/.test(e.x)){const a=document.createElement('a');a.href='https://x.com/'+e.x;a.target='_blank';a.rel='noopener nofollow';a.textContent='@'+e.x;n.append(a)}k('em',e.s+' م');if(e.p==S.pid)li.className='me';return li}));const me=L.findIndex(e=>e.p==S.pid);$('bmsg').textContent=!L.length?'ما فيه أحد للحين، كن الأول!':me>=0?'ترتيبك '+(me+1):S.name?'العب وادخل القائمة':'سجّل اسمك عشان تدخل القائمة'}catch(e){$('bmsg').textContent='ما قدرنا نجيب القائمة، تأكد من النت وجرّب مرة ثانية'}$('bname').textContent=S.name?'عدّل اسمك':'سجّل اسمك'}
+let after=null;function who(next){after=next;['start','over','board'].forEach(i=>$(i).hidden=true);$('who').hidden=false;$('wn').value=S.name||'';$('wx').value=S.x?'@'+S.x:'';$('werr').textContent='';$('wskip').textContent=next==begin?'العب بدون اسم':'رجوع'}
+$('wf').onsubmit=e=>{e.preventDefault();const n=$('wn').value.replace(/\s+/g,' ').trim(),x=cleanX($('wx').value);if(n.length<2){$('werr').textContent='اكتب اسمك، حرفين على الأقل';$('wn').focus();return}if(x===null){$('werr').textContent='حساب إكس حروف إنجليزية وأرقام و _ بس';$('wx').focus();return}if(S.name&&(S.name!=n||(S.x||'')!=x))S.sent=0;S.name=n;S.x=x;save();document.activeElement.blur();$('who').hidden=true;after()};
+$('wskip').onclick=()=>{S.skip=1;save();$('who').hidden=true;after()};
+$('lb1').onclick=$('lb2').onclick=board;$('bname').onclick=()=>who(board);$('bplay').onclick=()=>start();$('bback').onclick=()=>{$('board').hidden=true;if(from=='over')$('over').hidden=false;else home()};
+document.querySelectorAll('.needdb').forEach(b=>b.hidden=!DB);
+function start(){if(DB&&!S.name&&!S.skip)who(begin);else begin()}
+function begin(){audio();fresh();g.nextO=260;mode='play';size();for(const k in hc)delete hc[k];['start','over','pause','who','board'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;$('bar').hidden=true;document.activeElement&&document.activeElement.blur();say('انطلق!','#fff',80,1)}
+function home(){fresh();mode='start';size();$('over').hidden=true;$('start').hidden=false;$('best0').textContent=S.best?`أفضل نتيجة لك ${S.best} متر، ومعك ${S.bank} كورة`:'كم أكثر مسافة تقدر تقطعها؟';drawPick()}
 function pause(){if(mode=='play'&&!g.dead){mode='pause';$('pause').hidden=false;if(ac)ac.suspend()}}
 function resume(){if(mode!='pause')return;$('pause').hidden=true;mode='play';g.inv=Math.max(g.inv,.8);if(ac)ac.resume()}
-$('play').onclick=begin;$('again').onclick=begin;$('home').onclick=home;$('pz').onclick=pause;$('res').onclick=resume;
+$('play').onclick=start;$('again').onclick=start;$('home').onclick=home;$('pz').onclick=pause;$('res').onclick=resume;
 const icon=()=>{$('mute').innerHTML='<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/>'+(S.mute?'<path d="M15.5 8l6 8M21.500 8l-6 8" stroke="#fff" stroke-width="2.4"/>':'<path d="M16 8.500q4 3.500 0 7" fill="none" stroke="#fff" stroke-width="2.4"/>')+'</svg>'};icon();
 $('mute').onclick=()=>{S.mute=!S.mute;save();icon();if(master)master.gain.value=S.mute?0:.8};
 $('share').onclick=async()=>{const t=`وصلت ${Math.floor(g.m)} متر في لعبة «فارس الدهناء» 🐎 تقدر تغلبني؟`;try{await navigator.clipboard.writeText(t);$('share').textContent='انتسخ، ألصقه لربعك'}catch(e){$('share').textContent='ما قدرت أنسخ'}};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});addEventListener('pointerup',release);addEventListener('pointercancel',release);cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{const k=e.code;if(k=='Space'||k=='ArrowUp'||k=='KeyW'){if(mode=='play'){e.preventDefault();if(!e.repeat)jump()}else if(!e.repeat&&e.target.tagName!='BUTTON'){e.preventDefault();mode=='pause'?resume():begin()}}else if(k=='Escape'||k=='KeyP')mode=='pause'?resume():pause()});
+addEventListener('keydown',e=>{const k=e.code;if(k=='Space'||k=='ArrowUp'||k=='KeyW'){if(mode=='play'){e.preventDefault();if(!e.repeat)jump()}else if(!e.repeat&&!/BUTTON|INPUT|A/.test(e.target.tagName)&&$('who').hidden&&$('board').hidden){e.preventDefault();mode=='pause'?resume():start()}}else if(k=='Escape'||k=='KeyP')mode=='pause'?resume():pause()});
 addEventListener('keyup',e=>{if(e.code=='Space'||e.code=='ArrowUp'||e.code=='KeyW')release()});
 document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 if(document.fonts){document.fonts.load('40px Lalezar','ات');document.fonts.load('40px Lalezar','19!')}
