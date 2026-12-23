@@ -244,8 +244,8 @@ function drawPick(){const p=$('pick');if(!p.children.length)HORSES.forEach((h,i)
  HORSES.forEach((h,i)=>{const b=$('h'+i),ok=S.bank>=h.p,x=b.firstChild.getContext('2d');b.className=ok?'':'lock';b.setAttribute('aria-pressed',S.horse==i);b.lastChild.textContent=ok?h.n:h.p+' كورة';b.setAttribute('aria-label',ok?h.n:`${h.n}، مقفل، يحتاج ${h.p} كورة`);x.clearRect(0,0,124,104);if(sheet[i]&&sheet[i].naturalWidth)x.drawImage(sheet[i],40,205,332,280,0,0,124,104)})}
 if(S.bank<HORSES[S.horse].p)S.horse=0;load(S.horse);drawPick();
 // ---------- leaderboard (Firebase Realtime Database, REST) ----------
-// Put the database address here to switch the leaderboard on, with no slash at the end.
-const DB='';
+// Public address; the database rules decide what players may read and write.
+const DB='https://dahna-knight-default-rtdb.firebaseio.com';
 S.pid=S.pid||Array.from({length:16},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)]).join('');
 const cleanX=v=>{v=v.trim().replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i,'').replace(/^@/,'').split(/[/?]/)[0];return v===''||/^[A-Za-z0-9_]{1,15}$/.test(v)?v:null};
 async function sendScore(){if(!DB||!S.name||S.best<30||S.best<=(S.sent||0))return;const s=S.best,b={n:S.name,s,p:S.pid,t:{'.sv':'timestamp'}};if(S.x)b.x=S.x;try{const r=await fetch(DB+'/scores.json',{method:'POST',body:JSON.stringify(b)});if(r.ok){S.sent=s;save()}}catch(e){}}
