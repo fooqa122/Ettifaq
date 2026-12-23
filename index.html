@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<script>
+// The games moved here from github.io. The old address forwards players and brings their saved progress along.
+(()=>{const K='dahna-knight-v1',N='https://games.commandos1945.workers.dev/';
+ if(location.hostname=='fooqa122.github.io'){let d='';try{d=localStorage.getItem(K)||''}catch(e){}location.replace(N+(d?'#move='+encodeURIComponent(d):''));return}
+ if(location.hash.startsWith('#move=')){try{if(document.referrer.startsWith('https://fooqa122.github.io')&&!localStorage.getItem(K)){const o=JSON.parse(decodeURIComponent(location.hash.slice(6)));if(o&&typeof o=='object')localStorage.setItem(K,JSON.stringify(o))}}catch(e){}history.replaceState(null,'',location.pathname)}
+})();
+</script>
 <title>ألعاب الاتفاق</title>
 <meta name="description" content="الفارس الاتفاقي والمحنّك الاتفاقي، لعبتين لجمهور الاتفاق.">
 <meta property="og:title" content="ألعاب الاتفاق">
 <meta property="og:description" content="الفارس الاتفاقي والمحنّك الاتفاقي. ادخل وسجّل اسمك مع المتصدرين">
-<meta property="og:image" content="https://fooqa122.github.io/Ettifaq/poster.jpg?v=2">
+<meta property="og:image" content="https://games.commandos1945.workers.dev/poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#3a1a24">
 <link rel="icon" href="logo.svg">
