@@ -8,6 +8,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#3a1a24">
 <link rel="icon" href="logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="فارس الدهناء">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Lalezar;src:url(lalezar-ar.woff2);unicode-range:U+0600-06FF,U+200C-200F}
@@ -93,7 +98,7 @@ addEventListener('resize',size);size();
 const rnd=(a,b)=>a+Math.random()*(b-a),R=(i,k=0)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5;return x-Math.floor(x)},cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mod=(a,b)=>((a%b)+b)%b;
 // ---------- sound ----------
 let ac,master,chantBuf,chantSrc,nz,chantN=Math.floor(Math.random()*3);const chants=[]; // a different chant each time
-function audio(){if(ac){if(ac.state!='running')ac.resume();return}try{ac=new (window.AudioContext||webkitAudioContext)();master=ac.createGain();master.gain.value=S.mute?0:.8;master.connect(ac.destination);nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;for(const n of[1,2,3])fetch('chant'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>chants.push(b)).catch(()=>{})}catch(e){ac=null}}
+function audio(){if(ac){if(ac.state!='running')ac.resume();return}try{ac=new (window.AudioContext||webkitAudioContext)();master=ac.createGain();master.gain.value=S.mute?0:.8;master.connect(ac.destination);nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;for(const n of[4,5,6])fetch('chant'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>chants.push(b)).catch(()=>{})}catch(e){ac=null}}
 function tone(f0,f1,d,g,type='sine',at=0){if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(a).connect(master);o.start(t);o.stop(t+d+.02)}
 function noise(f,q,d,g,at=0,type='bandpass'){if(!ac)return;const t=ac.currentTime+at,s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain();s.buffer=nz;b.type=type;b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(b).connect(a).connect(master);s.start(t,Math.random()*.4);s.stop(t+d)}
 const sfx={hoof:h=>{tone(h?150:110,48,.09,.22);noise(h?2100:500,1.2,.05,h?.10:.05)},jump:()=>{noise(700,.7,.22,.12);tone(220,430,.16,.07,'triangle')},ball:n=>{const f=[659,740,880,988,1109][n%5];tone(f,f,.13,.10,'triangle');tone(f*2,f*2,.09,.03)},letter:()=>[587,740,880].forEach((f,i)=>tone(f,f,.24,.12,'triangle',i*.07)),fever:()=>[440,587,740,880,1175].forEach((f,i)=>tone(f,f,.35,.11,'triangle',i*.06)),scarf:()=>{tone(520,780,.25,.12,'triangle');noise(1500,.6,.25,.08)},save:()=>{tone(300,90,.3,.25);noise(900,.6,.3,.25)},hit:()=>{tone(130,36,.55,.55);noise(420,.6,.45,.4)},drum:g=>{tone(105,46,.26,g);noise(300,.8,.07,g*.3)},clap:g=>{noise(1500,.9,.10,g);noise(1700,.9,.09,g*.7,.018)}};
@@ -108,8 +113,8 @@ let g,T=0,last=0,deck=[];
 function fresh(){g={t:0,x:0,v:330,m:0,y:0,vy:0,air:0,jumps:0,hold:0,ph:0,obs:[],items:[],fx:[],txt:[],nextO:900,nextB:0,li:0,nextL:10,nextS:60,shield:0,hp:3,inv:0,fever:0,balls:0,combo:0,w:0,wt:9,dead:0,beat:0,bn:0,hoof:0,best:S.best,passed:false,hist:false,shake:0,ready:0}}
 fresh();
 // one tap always gives the full jump (about 200 units high, 0.85 s in the air)
-const GR=2300,J1=960,J2=800;
-function jump(){if(mode!='play'||g.dead)return;if(g.jumps<2){g.vy=g.jumps?J2:J1;g.jumps++;g.hold=1;g.buf=0;sfx.jump();for(let i=0;i<7;i++)dust(PX-30+rnd(-20,30),0,.7)}else g.buf=.2}
+const GR=2300,J1=960;
+function jump(){if(mode!='play'||g.dead)return;if(g.jumps<1){g.vy=J1;g.jumps++;g.hold=1;g.buf=0;sfx.jump();for(let i=0;i<7;i++)dust(PX-30+rnd(-20,30),0,.7)}else g.buf=.2}
 const release=()=>{g.hold=0};
 function dust(x,y,k=1){g.fx.push({x,y,vx:rnd(-160,-40),vy:rnd(20,120)*k,r:rnd(5,13)*k,l:0,d:rnd(.35,.6),k:'d'})}
 function conf(n){for(let i=0;i<n;i++)g.fx.push({x:rnd(0,W),y:GY+rnd(0,120),vx:rnd(-90,30),vy:rnd(-160,-60),r:rnd(5,9),l:0,d:rnd(1.4,3),k:'c',c:[RED,GRN,'#fff',GOLD][i%4]})}
@@ -234,5 +239,6 @@ document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 if(document.fonts){document.fonts.load('40px Lalezar','ات');document.fonts.load('40px Lalezar','19!')}
 if(S.best)home();
 requestAnimationFrame(loop);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>
