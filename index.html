@@ -347,9 +347,9 @@ const cleanX=v=>{v=v.trim().replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i,''
 // second game: same rules, its own list; it switches itself on once the database allows it
 let quizDB=true;
 // A result stays on the phone until the list has really accepted it: a few tries now, then again on every visit, when the internet returns and when the list is opened.
-// max is the highest number the database rules accept.
-const UP={scores:{best:'best',sent:'sent',min:30,max:30000},quiz:{best:'qbest',sent:'qsent',min:100,max:1945}},due=k=>{const u=UP[k],v=Math.min(S[u.best]||0,u.max);return S.name&&v>=u.min&&v>(S[u.sent]||0)?v:0};
-function sendUp(k){const u=UP[k];if(!DB||!due(k)&&!u.run)return Promise.resolve(true);return u.run=u.run||(async()=>{for(let i=0,bad=0;due(k)&&i<5;i++){const v=due(k),n=S.name,b={n,s:v,p:S.pid,t:{'.sv':'timestamp'}};if(S.x&&!bad)b.x=S.x;try{const c=new AbortController(),w=setTimeout(()=>c.abort(),8000),q=await fetch(DB+'/'+k+'.json',{method:'POST',body:JSON.stringify(b),keepalive:true,signal:c.signal});clearTimeout(w);if(q.ok){if(S.name==n){S[u.sent]=v;save()}continue}bad=1}catch(e){}await new Promise(z=>setTimeout(z,900*(i+1)))}u.run=null;return !due(k)})()}
+// max is the highest number the list takes. If the database rules still stop at 30000, a longer run goes in as 30000.
+const UP={scores:{best:'best',sent:'sent',min:30,max:1e6},quiz:{best:'qbest',sent:'qsent',min:100,max:1945}},due=k=>{const u=UP[k],v=Math.min(S[u.best]||0,u.max);return S.name&&v>=u.min&&v>(S[u.sent]||0)?v:0};
+function sendUp(k){const u=UP[k];if(!DB||!due(k)&&!u.run)return Promise.resolve(true);return u.run=u.run||(async()=>{for(let i=0,bad=0;due(k)&&i<5;i++){const v=due(k),n=S.name,b={n,s:bad?Math.min(v,30000):v,p:S.pid,t:{'.sv':'timestamp'}};if(S.x&&!bad)b.x=S.x;try{const c=new AbortController(),w=setTimeout(()=>c.abort(),8000),q=await fetch(DB+'/'+k+'.json',{method:'POST',body:JSON.stringify(b),keepalive:true,signal:c.signal});clearTimeout(w);if(q.ok){if(S.name==n){S[u.sent]=v;save()}continue}bad=1}catch(e){}await new Promise(z=>setTimeout(z,900*(i+1)))}u.run=null;return !due(k)})()}
 const sendQuiz=()=>sendUp('quiz'),sendScore=()=>sendUp('scores');
 // leaving in the middle of a run keeps the distance reached so far
 function keepRun(){if(mode=='play'&&!g.dead&&g.m>S.best){S.best=Math.floor(g.m);save();sendScore()}}
